@@ -41,6 +41,7 @@ class PersonaController extends Controller
     return response()->json($persona, 201);
 }
 
+
 public function update(Request $request, int $id)
 {
     $persona = Persona::findOrFail($id);
