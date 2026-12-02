@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Persona;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
 
 class PersonaController extends Controller
 {
@@ -64,9 +65,33 @@ public function update(Request $request, int $id)
 
 public function destroy(int $id)
 {
-    $persona = Persona::findOrFail($id);
-    $persona->delete();
+    DB::transaction(function () use ($id) {
+        $persona = Persona::lockForUpdate()->findOrFail($id);
+
+        $persona->delete();
+    });
 
     return response()->noContent();
 }
+
+public function papelera()
+{
+    return Persona::onlyTrashed()
+        ->orderBy('id')->paginate(10);
+}
+
+public function restaurar($id)
+{
+    $persona = DB::transaction(function () use ($id) {
+        $registro = Persona::onlyTrashed()
+            ->lockForUpdate()->findOrFail($id);
+
+        $registro->restore();
+
+        return $registro;
+    });
+
+    return response()->json($persona);
+}
+
 }
