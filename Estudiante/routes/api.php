@@ -12,4 +12,7 @@ Route::get('/estudiante', [EstudianteController::class, 'index']);
     
 
 Route::get('/estudiante/{id}', [EstudianteController::class, 'show']);
-   
+
+Route::post('/estudiante', [EstudianteController::class, 'store']);
+
+Route::put('/estudiante/{id}', [EstudianteController::class, 'update']);

@@ -33,7 +33,16 @@ class EstudianteController extends Controller
     public function store(Request $request)
     {
         //
-        $dato = 
+        $dato = $request->validate([
+            'nombre'=> 'required|string',
+            'cuenta'=> 'required|string|unique:estudiantes,cuenta',
+            'carrera'=> 'required|string'
+        ]);
+
+        $estudiante = Estudiante::create($dato);
+
+        return response()->json($estudiante, 201);
+        
     }
 
     /**
@@ -52,6 +61,7 @@ class EstudianteController extends Controller
     public function edit(string $id)
     {
         //
+         
     }
 
     /**
@@ -60,6 +70,18 @@ class EstudianteController extends Controller
     public function update(Request $request, string $id)
     {
         //
+         $estudiante = Estudiante::findOrFail($id);
+        $dato = $request->validate([
+            'nombre'=> 'required|string',
+            'cuenta'=> 'required|string|unique:estudiantes,cuenta,' . $estudiante->id,
+            'carrera'=> 'required|string'
+        ]);
+
+       
+
+        $estudiante->update($dato);
+
+        return response()->json($estudiante, 200);
     }
 
     /**
